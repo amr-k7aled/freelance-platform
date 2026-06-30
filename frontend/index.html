@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FreelanceHub — AI-Powered Marketplace</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>"/>
+  <!-- Apache ECharts (local AI charts) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js" defer></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     TOAST CONTAINER
+══════════════════════════════════════════ -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ══════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════ -->
+<div class="app-container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🚀</div>
+      <div class="logo-text">FreelanceHub</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer" id="sidebar-footer"></div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <button class="btn-icon menu-toggle" onclick="toggleMobile()">☰</button>
+      <div class="topbar-title" id="topbar-title">FreelanceHub</div>
+      <div class="topbar-actions">
+        <button class="lang-btn" id="lang-btn" onclick="toggleLang()">عربي</button>
+        <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">🌙</button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════
+         AUTH PAGES
+    ══════════════════════════ -->
+
+    <!-- LOGIN PAGE -->
+    <div class="page active" id="login-page" style="padding:0;">
+      <div class="auth-page">
+        <div class="auth-bg-glow g1"></div>
+        <div class="auth-bg-glow g2"></div>
+        <div class="auth-box">
+          <div class="auth-logo">
+            <div class="logo-icon" style="margin:0 auto 12px;">🚀</div>
+            <div class="logo-text" style="font-size:24px;">FreelanceHub</div>
+          </div>
+          <h2 class="auth-title" data-i18n="login">Login</h2>
+          <p class="auth-subtitle">Welcome back! Sign in to your account</p>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="email">Email Address</label>
+            <input id="login-email" type="email" class="form-control" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="password">Password</label>
+            <input id="login-password" type="password" class="form-control" placeholder="••••••••"
+              onkeypress="if(event.key==='Enter') submitLogin()"/>
+          </div>
+          <button id="login-btn" class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitLogin()">
+            <span data-i18n="loginBtn">Login to Account</span>
+          </button>
+
+          <div class="auth-divider">or</div>
+          <div class="auth-switch">
+            <span data-i18n="noAccount">Don't have an account?</span>
+            <a href="#" onclick="showPage('register-page')" style="margin-left:6px;" data-i18n="register">Register</a>
+          </div>
+
+          <!-- Demo credentials -->
+          <div style="margin-top:20px;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);font-size:12px;">
+            <div style="font-weight:600;margin-bottom:8px;color:var(--text2);">🔑 Demo Credentials</div>
+            <div style="display:flex;flex-direction:column;gap:4px;color:var(--text3);">
+              <span>Admin: <strong style="color:var(--blue);">admin@freelancemarket.com</strong> / <strong style="color:var(--blue);">password</strong></span>
+              <span>Client: <strong style="color:var(--green);">ahmed.hassan@client.com</strong> / <strong style="color:var(--green);">password</strong></span>
+              <span>Freelancer: <strong style="color:var(--purple);">mohamed.youssef@free.com</strong> / <strong style="color:var(--purple);">password</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER PAGE -->
+    <div class="page" id="register-page" style="padding:0;">
+      <div class="auth-page">
+        <div class="auth-bg-glow g1"></div>
+        <div class="auth-bg-glow g2"></div>
+        <div class="auth-box" style="max-width:520px;">
+          <div class="auth-logo">
+            <div class="logo-icon" style="margin:0 auto 12px;">🚀</div>
+          </div>
+          <h2 class="auth-title" data-i18n="register">Create Account</h2>
+          <p class="auth-subtitle">Join thousands of freelancers and clients</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" data-i18n="firstName">First Name</label>
+              <input id="reg-firstname" type="text" class="form-control" placeholder="Ahmed"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="lastName">Last Name</label>
+              <input id="reg-lastname" type="text" class="form-control" placeholder="Hassan"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="email">Email Address</label>
+            <input id="reg-email" type="email" class="form-control" placeholder="you@example.com"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" data-i18n="username">Username</label>
+              <input id="reg-username" type="text" class="form-control" placeholder="ahmed_dev"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="nationality">Nationality</label>
+              <input id="reg-nationality" type="text" class="form-control" placeholder="Egyptian"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="password">Password</label>
+            <input id="reg-password" type="password" class="form-control" placeholder="••••••••"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="role">Account Type</label>
+            <select id="reg-role" class="form-control" onchange="document.getElementById('exp-group').style.display=this.value==='freelancer'?'block':'none'">
+              <option value="client">Client — I want to hire freelancers</option>
+              <option value="freelancer">Freelancer — I want to find work</option>
+            </select>
+          </div>
+          <div class="form-group" id="exp-group" style="display:none;">
+            <label class="form-label" data-i18n="experience">Experience & Bio</label>
+            <textarea id="reg-experience" class="form-control" placeholder="Describe your experience and skills..."></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitRegister()">
+            <span data-i18n="registerBtn">Create Account</span>
+          </button>
+          <div class="auth-switch" style="margin-top:16px;">
+            <span data-i18n="hasAccount">Already have an account?</span>
+            <a href="#" onclick="showPage('login-page')" style="margin-left:6px;" data-i18n="login">Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         ADMIN PAGES
+    ══════════════════════════ -->
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="page" id="admin-dash">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📊 Admin Dashboard</div>
+          <div class="section-sub">Platform overview and key metrics</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadAdminDash()">🔄 Refresh</button>
+      </div>
+
+      <div class="kpi-grid" id="admin-kpis">
+        <!-- Loaded dynamically -->
+        <div class="skeleton" style="height:96px;border-radius:12px;"></div>
+        <div class="skeleton" style="height:96px;border-radius:12px;"></div>
+        <div class="skeleton" style="height:96px;border-radius:12px;"></div>
+        <div class="skeleton" style="height:96px;border-radius:12px;"></div>
+        <div class="skeleton" style="height:96px;border-radius:12px;"></div>
+        <div class="skeleton" style="height:96px;border-radius:12px;"></div>
+      </div>
+
+      <div class="grid-2 mb-6">
+        <div class="chart-card">
+          <div class="card-header">
+            <div class="card-title">💼 Jobs by Status</div>
+          </div>
+          <div style="display:flex;justify-content:center;align-items:center;height:220px;">
+            <canvas id="jobs-donut" width="200" height="200"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="card-header">
+            <div class="card-title">📈 Monthly Revenue</div>
+          </div>
+          <div id="revenue-line" style="height:180px;padding-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Top Freelancers</div>
+          </div>
+          <div id="top-freelancers"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🛠️ Most Popular Skills</div>
+          </div>
+          <div id="skills-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN USERS -->
+    <div class="page" id="admin-users">
+      <div class="section-header">
+        <div>
+          <div class="section-title">👥 User Management</div>
+          <div class="section-sub">Manage all platform users</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadAdminUsers()">🔄 Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-i18n="name">Name</th>
+              <th data-i18n="email">Email</th>
+              <th data-i18n="role">Role</th>
+              <th data-i18n="nationality">Nationality</th>
+              <th data-i18n="actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text3);">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN JOBS -->
+    <div class="page" id="admin-jobs">
+      <div class="section-header">
+        <div>
+          <div class="section-title">💼 All Jobs</div>
+          <div class="section-sub">Monitor all platform jobs</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadAdminJobsTable()">🔄 Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-i18n="jobTitle">Job Title</th>
+              <th>Client</th>
+              <th data-i18n="status">Status</th>
+              <th data-i18n="budget">Budget</th>
+              <th data-i18n="deadline">Deadline</th>
+            </tr>
+          </thead>
+          <tbody id="admin-jobs-tbody">
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text3);">Loading jobs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN PAYMENTS -->
+    <div class="page" id="admin-payments">
+      <div class="section-header">
+        <div>
+          <div class="section-title">💳 Payment Records</div>
+          <div class="section-sub">All platform transactions</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadAdminPayments()">🔄 Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Job</th>
+              <th>Client</th>
+              <th>Freelancer</th>
+              <th data-i18n="amount">Amount</th>
+              <th data-i18n="commission">Commission</th>
+              <th data-i18n="payStatus">Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-pay-tbody">
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text3);">Loading payments...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN ANALYTICS -->
+    <div class="page" id="admin-analytics">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📈 Analytics</div>
+          <div class="section-sub">Detailed platform insights</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadAnalytics()">🔄 Refresh</button>
+      </div>
+      <div class="kpi-grid" id="analytics-kpis"></div>
+      <div class="grid-2 mb-6">
+        <div class="chart-card">
+          <div class="card-header"><div class="card-title">🛠️ Top Skills</div></div>
+          <div id="analytics-skills"></div>
+        </div>
+        <div class="chart-card">
+          <div class="card-header"><div class="card-title">📈 Revenue Trend</div></div>
+          <div id="analytics-revenue" style="height:180px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI CHAT — Qwen2.5:7b via Ollama LOCAL -->
+    <div class="page" id="ai-chat">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🤖 AI Assistant
+            <span style="font-size:12px;font-weight:400;margin-left:10px;padding:3px 10px;background:rgba(139,92,246,.15);color:var(--purple);border:1px solid rgba(139,92,246,.3);border-radius:20px;">Qwen2.5:7b LOCAL</span>
+          </div>
+          <div class="section-sub">
+            Powered by Ollama — fully private, no external API
+            <span id="ollama-status-badge" style="margin-left:12px;font-size:12px;">🟡 Checking...</span>
+          </div>
+        </div>
+        <button id="analyze-btn" class="btn btn-primary" onclick="runAIAnalysis()">
+          📊 <span>Analyze Platform</span>
+        </button>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+
+        <!-- LEFT — CHAT -->
+        <div>
+          <!-- Chat Window -->
+          <div class="chat-wrap" style="height:520px;">
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-row">
+              <textarea id="chat-input"
+                class="chat-input"
+                rows="1"
+                placeholder="Ask about platform data... (Enter = send, Shift+Enter = newline)"
+                style="resize:none;min-height:42px;max-height:120px;overflow-y:auto;border-radius:10px;line-height:1.5;"
+                oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+              <button id="chat-send-btn" class="btn btn-primary btn-sm" onclick="sendChat()" style="flex-shrink:0;align-self:flex-end;">
+                ➤ Send
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick prompts -->
+          <div style="margin-top:12px;">
+            <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Quick Prompts</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="quickPrompt('What is the most popular skill on the platform and why?')">💡 Popular Skills</button>
+              <button class="btn btn-secondary btn-sm" onclick="quickPrompt('Give me a full performance summary of the platform')">📊 Performance</button>
+              <button class="btn btn-secondary btn-sm" onclick="quickPrompt('What anomalies or problems do you detect in the data?')">⚠️ Anomalies</button>
+              <button class="btn btn-secondary btn-sm" onclick="quickPrompt('What are the top 3 improvements to increase revenue?')">✅ Revenue Tips</button>
+              <button class="btn btn-secondary btn-sm" onclick="quickPrompt('Analyze the job completion rate and application acceptance rate')">📋 Completion Rate</button>
+              <button class="btn btn-secondary btn-sm" onclick="quickPrompt('Which freelancers have the best ratings and what skills do they have?')">🏆 Top Freelancers</button>
+            </div>
+          </div>
+
+          <!-- Model info card -->
+          <div style="margin-top:16px;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);font-size:12px;color:var(--text3);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong style="color:var(--text2);">🖥️ Running Locally</strong> —
+                Model: <code>qwen2.5:7b</code> |
+                Via: <code>Ollama</code> |
+                Privacy: <span style="color:var(--green);">100% Private</span>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="_checkOllamaStatus()">🔄 Check Status</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT — AI ANALYSIS PANEL -->
+        <div>
+          <div id="ai-analysis"
+            style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;min-height:400px;display:flex;align-items:center;justify-content:center;">
+            <div style="text-align:center;color:var(--text3);">
+              <div style="font-size:52px;margin-bottom:14px;opacity:.6;">📊</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:6px;">AI Data Analysis Panel</div>
+              <div style="font-size:12px;">Click <strong>"Analyze Platform"</strong> above<br>to get AI-powered insights & charts</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         CLIENT PAGES
+    ══════════════════════════ -->
+
+    <!-- CLIENT DASHBOARD -->
+    <div class="page" id="client-dash">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📊 Client Dashboard</div>
+          <div class="section-sub">Your jobs and hiring overview</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('post-job-modal')">
+          ➕ <span data-i18n="postJob">Post a Job</span>
+        </button>
+      </div>
+      <div class="kpi-grid" id="client-kpis"></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🕐 Recent Jobs</div>
+          <button class="btn btn-secondary btn-sm" onclick="showPage('client-jobs'); loadClientJobs()">View All →</button>
+        </div>
+        <div id="client-recent-jobs"></div>
+      </div>
+    </div>
+
+    <!-- CLIENT JOBS -->
+    <div class="page" id="client-jobs">
+      <div class="section-header">
+        <div>
+          <div class="section-title">💼 My Jobs</div>
+          <div class="section-sub">Manage your posted jobs</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('post-job-modal')">
+          ➕ <span data-i18n="postJob">Post a Job</span>
+        </button>
+      </div>
+      <div id="client-jobs-list"></div>
+    </div>
+
+    <!-- CLIENT APPLICATIONS (per job) -->
+    <div class="page" id="client-applications">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📋 Applications</div>
+          <div class="section-sub">Review all applications across your jobs</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadClientApplicationsPage()">🔄 Refresh</button>
+      </div>
+      <div id="client-apps-content"></div>
+    </div>
+
+    <!-- CLIENT PAYMENTS -->
+    <div class="page" id="client-payments">
+      <div class="section-header">
+        <div>
+          <div class="section-title">💳 My Payments</div>
+          <div class="section-sub">Track all payment transactions</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadClientPayments()">🔄 Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Job</th>
+              <th>Freelancer</th>
+              <th data-i18n="amount">Amount</th>
+              <th data-i18n="payMethod">Method</th>
+              <th data-i18n="payStatus">Status</th>
+            </tr>
+          </thead>
+          <tbody id="client-pay-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text3);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BROWSE FREELANCERS -->
+    <div class="page" id="browse-freelancers">
+      <div class="section-header">
+        <div>
+          <div class="section-title">👥 Browse Freelancers</div>
+          <div class="section-sub">Find the perfect freelancer for your job</div>
+        </div>
+      </div>
+      <div class="search-bar">
+        <div class="search-input-wrap flex-1">
+          <span class="icon">🔍</span>
+          <input id="fl-search" class="form-control search-input" type="text" placeholder="Search by name..." onkeyup="loadFreelancers()"/>
+        </div>
+        <input id="fl-skill-filter" class="form-control" style="width:200px;" type="text" placeholder="Filter by skill..." onkeyup="loadFreelancers()"/>
+      </div>
+      <div class="jobs-grid" id="freelancers-grid"></div>
+    </div>
+
+    <!-- ══════════════════════════
+         FREELANCER PAGES
+    ══════════════════════════ -->
+
+    <!-- FREELANCER DASHBOARD -->
+    <div class="page" id="freelancer-dash">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📊 Freelancer Dashboard</div>
+          <div class="section-sub">Your work overview and stats</div>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('browse-jobs'); loadBrowseJobs()">
+          🔍 Browse Jobs
+        </button>
+      </div>
+      <div class="kpi-grid" id="fl-kpis"></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🕐 Recent Applications</div>
+          <button class="btn btn-secondary btn-sm" onclick="showPage('freelancer-apps'); loadMyApplications()">View All →</button>
+        </div>
+        <div id="fl-recent-apps"></div>
+      </div>
+    </div>
+
+    <!-- BROWSE JOBS (freelancer) -->
+    <div class="page" id="browse-jobs">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🔍 Browse Jobs</div>
+          <div class="section-sub">Find your next opportunity</div>
+        </div>
+      </div>
+      <div class="search-bar">
+        <div class="search-input-wrap flex-1">
+          <span class="icon">🔍</span>
+          <input id="job-search" class="form-control search-input" type="text" placeholder="Search jobs..." onkeyup="loadBrowseJobs()"/>
+        </div>
+        <select id="job-status-filter" class="form-control" style="width:180px;" onchange="loadBrowseJobs()">
+          <option value="open">Open Jobs</option>
+          <option value="">All Jobs</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <div class="jobs-grid" id="browse-jobs-grid"></div>
+    </div>
+
+    <!-- MY APPLICATIONS (freelancer) -->
+    <div class="page" id="freelancer-apps">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📋 My Applications</div>
+          <div class="section-sub">Track your job applications</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadMyApplications()">🔄 Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="jobTitle">Job</th>
+              <th>Client</th>
+              <th data-i18n="budget">Budget</th>
+              <th data-i18n="deadline">Deadline</th>
+              <th data-i18n="status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="my-apps-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text3);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FREELANCER RATINGS -->
+    <div class="page" id="freelancer-ratings">
+      <div class="section-header">
+        <div>
+          <div class="section-title">⭐ My Ratings</div>
+          <div class="section-sub">Client feedback and reviews</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="text-align:center;padding:32px;">
+          <div id="my-avg-rating" style="margin-bottom:8px;"></div>
+          <div style="color:var(--text3);font-size:13px;">Overall Rating</div>
+        </div>
+        <div>
+          <div id="my-ratings-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGE SKILLS -->
+    <div class="page" id="manage-skills">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🛠️ My Skills</div>
+          <div class="section-sub">Add and manage your skills to attract clients</div>
+        </div>
+      </div>
+      <input type="hidden" id="skill-freelancer-id"/>
+      <div class="card mb-6">
+        <div class="card-title" style="margin-bottom:16px;">Current Skills</div>
+        <div id="skills-editor" style="min-height:60px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;">Add New Skill</div>
+        <div style="display:flex;gap:10px;">
+          <input id="new-skill-input" class="form-control" type="text" placeholder="e.g. React, Python, Figma..."
+            onkeypress="if(event.key==='Enter') addSkillInput()"/>
+          <button class="btn btn-secondary" onclick="addSkillInput()">➕ Add</button>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="saveSkills()">💾 Save Skills</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="profile">
+      <div class="section-header">
+        <div>
+          <div class="section-title">👤 My Profile</div>
+          <div class="section-sub">Manage your account information</div>
+        </div>
+        <div id="profile-role-badge"></div>
+      </div>
+      <div class="card" style="max-width:640px;">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" data-i18n="firstName">First Name</label>
+            <input id="profile-firstname" type="text" class="form-control"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="lastName">Last Name</label>
+            <input id="profile-lastname" type="text" class="form-control"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="email">Email</label>
+          <input id="profile-email" type="email" class="form-control" disabled style="opacity:.6"/>
+          <div class="form-hint">Email cannot be changed</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" data-i18n="username">Username</label>
+            <input id="profile-username" type="text" class="form-control" disabled style="opacity:.6"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="nationality">Nationality</label>
+            <input id="profile-nationality" type="text" class="form-control"/>
+          </div>
+        </div>
+        <div class="form-group" id="profile-exp-group" style="display:none;">
+          <label class="form-label" data-i18n="experience">Experience & Bio</label>
+          <textarea id="profile-exp" class="form-control" rows="4"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">
+          💾 <span data-i18n="save">Save Changes</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- POST JOB MODAL -->
+<div class="modal-overlay" id="post-job-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="postJob">Post a Job</div>
+      <button class="modal-close" onclick="closeModal('post-job-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="jobTitle">Job Title *</label>
+      <input id="new-job-title" class="form-control" type="text" placeholder="e.g. React Developer Needed"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="description">Description</label>
+      <textarea id="new-job-desc" class="form-control" placeholder="Describe the job requirements, deliverables, and expectations..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-i18n="budget">Budget ($)</label>
+        <input id="new-job-budget" class="form-control" type="number" placeholder="1500"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="deadline">Deadline</label>
+        <input id="new-job-deadline" class="form-control" type="date"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Required Skills <span style="color:var(--text3);font-size:11px;">(comma separated)</span></label>
+      <input id="new-job-skills" class="form-control" type="text" placeholder="React, Node.js, MySQL"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('post-job-modal')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewJob()">🚀 Post Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT JOB MODAL -->
+<div class="modal-overlay" id="edit-job-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="editJob">Edit Job</div>
+      <button class="modal-close" onclick="closeModal('edit-job-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-job-id"/>
+    <div class="form-group">
+      <label class="form-label" data-i18n="jobTitle">Job Title</label>
+      <input id="edit-job-title" class="form-control" type="text"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="description">Description</label>
+      <textarea id="edit-job-desc" class="form-control"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-i18n="budget">Budget ($)</label>
+        <input id="edit-job-budget" class="form-control" type="number"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="deadline">Deadline</label>
+        <input id="edit-job-deadline" class="form-control" type="date"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="status">Status</label>
+      <select id="edit-job-status" class="form-control">
+        <option value="open">Open</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Required Skills <span style="color:var(--text3);font-size:11px;">(comma separated)</span></label>
+      <input id="edit-job-skills" class="form-control" type="text"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('edit-job-modal')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEditJob()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOB APPLICATIONS MODAL (Client) -->
+<div class="modal-overlay" id="applications-modal">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <div class="modal-title" id="app-modal-title">Applications</div>
+      <button class="modal-close" onclick="closeModal('applications-modal')">✕</button>
+    </div>
+    <div id="app-modal-list" style="max-height:480px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- JOB DETAIL MODAL (Freelancer) -->
+<div class="modal-overlay" id="job-detail-modal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="job-detail-title"></div>
+      <button class="modal-close" onclick="closeModal('job-detail-modal')">✕</button>
+    </div>
+    <div id="job-detail-body"></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="makePayment">Make Payment</div>
+      <button class="modal-close" onclick="closeModal('payment-modal')">✕</button>
+    </div>
+    <input type="hidden" id="pay-app-id"/>
+    <div style="background:var(--bg2);border-radius:var(--radius2);padding:14px;margin-bottom:16px;font-size:14px;">
+      <div id="pay-job-title" style="font-weight:600;margin-bottom:4px;"></div>
+      <div id="pay-freelancer" style="color:var(--text3);font-size:13px;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="amount">Amount ($)</label>
+      <input id="pay-amount" class="form-control" type="number" placeholder="Enter amount"/>
+      <div class="form-hint">Platform commission: 10% will be added automatically</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="payMethod">Payment Method</label>
+      <select id="pay-method" class="form-control">
+        <option value="credit_card">💳 Credit Card</option>
+        <option value="paypal">🅿️ PayPal</option>
+        <option value="bank_transfer">🏦 Bank Transfer</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('payment-modal')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-success" onclick="submitPayment()">✅ Process Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- RATE FREELANCER MODAL -->
+<div class="modal-overlay" id="rate-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="rate-modal-title" data-i18n="rateFreelancer">Rate Freelancer</div>
+      <button class="modal-close" onclick="closeModal('rate-modal')">✕</button>
+    </div>
+    <input type="hidden" id="rate-fl-id"/>
+    <div class="form-group">
+      <label class="form-label" data-i18n="stars">Rating</label>
+      <div class="star-select" id="rate-stars">
+        <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="comment">Comment</label>
+      <textarea id="rate-comment" class="form-control" placeholder="Share your experience working with this freelancer..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('rate-modal')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRating()" data-i18n="submitRating">Submit Rating</button>
+    </div>
+  </div>
+</div>
+
+<!-- Close modal on overlay click -->
+<script>
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => { if(e.target === el) el.classList.remove('open'); });
+  });
+</script>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/echarts-renderer.js"></script>
+<script src="/js/app.js"></script>
+<script>
+  // Quick prompt helper — fills chat input and sends
+  function quickPrompt(text) {
+    const inp = document.getElementById('chat-input');
+    if (!inp) return;
+    inp.value = text;
+    inp.style.height = 'auto';
+    inp.style.height = Math.min(inp.scrollHeight, 120) + 'px';
+    sendChat();
+  }
+</script>
+</body>
+</html>
